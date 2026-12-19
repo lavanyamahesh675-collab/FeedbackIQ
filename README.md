@@ -2,6 +2,9 @@
 
 > **Transform scattered customer opinions into intelligent product decisions.**
 
+**Live 24/7 Free Website (Zero API Keys Required):** https://lavanyamahesh675-collab.github.io/FeedbackIQ/  
+**GitHub Repository:** https://github.com/lavanyamahesh675-collab/FeedbackIQ
+
 **FeedbackIQ** does not just analyze what customers are saying today. It **remembers** what happened yesterday, connects **product decisions** with historical feedback via **Hindsight Cloud**, and helps teams evaluate whether their improvements actually worked.
 
 ---
