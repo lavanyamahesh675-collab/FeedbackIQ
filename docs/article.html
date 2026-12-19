@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FeedbackIQ — Technical Article &amp; Prototype Walkthrough</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6fb;
+      --surface: #ffffff;
+      --tint: #f3f0ff;
+      --border: #e7e4f2;
+      --text: #18182b;
+      --muted: #5e5d78;
+      --primary: #5b4cf5;
+      --violet: #7c3aed;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.72;
+      font-size: 16px;
+    }
+    .topbar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      font-size: 17px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .mark {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff; display: grid; place-items: center; font-size: 14px;
+    }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      text-decoration: none; transition: all 0.15s ease;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--violet)); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid #d5cff0; }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    article {
+      max-width: 860px;
+      margin: 34px auto 64px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 44px 48px;
+      box-shadow: 0 8px 28px rgba(48, 36, 120, 0.06);
+    }
+    .eyebrow {
+      display: inline-block;
+      background: var(--tint);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(26px, 4vw, 36px);
+      line-height: 1.2;
+      margin: 0 0 14px;
+      letter-spacing: -0.025em;
+    }
+    .subtitle {
+      font-size: 18px;
+      color: var(--muted);
+      margin: 0 0 26px;
+    }
+    .meta-strip {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 0 22px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 30px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    h2 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 22px;
+      margin: 34px 0 12px;
+      letter-spacing: -0.02em;
+    }
+    p { margin: 0 0 16px; color: #2b2a42; }
+    ul, ol { margin: 0 0 18px; padding-left: 22px; color: #2b2a42; }
+    li { margin-bottom: 8px; }
+    code {
+      background: var(--tint);
+      color: #4338ca;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0 24px;
+    }
+    .step-card {
+      background: #faf9fd;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .step-card span {
+      display: inline-block;
+      background: var(--tint);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .step-card h3 { font-size: 15px; margin: 0 0 6px; font-family: "Plus Jakarta Sans", sans-serif; }
+    .step-card p { font-size: 13.5px; color: var(--muted); margin: 0; }
+    .callout {
+      background: linear-gradient(125deg, #f5f3ff, #ede9fe);
+      border: 1px solid #d5cff0;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 22px 0;
+    }
+    .result-pill {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .arch-box {
+      background: #faf9fd;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      overflow-x: auto;
+      white-space: pre;
+      color: #312e81;
+      margin: 16px 0 22px;
+    }
+    .cta-box {
+      margin-top: 34px;
+      padding: 24px;
+      border-radius: 16px;
+      background: linear-gradient(125deg, #ffffff, #f3f0ff);
+      border: 1px solid #d5cff0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .cta-box h3 { margin: 0 0 4px; font-family: "Plus Jakarta Sans", sans-serif; }
+    .cta-box p { margin: 0; font-size: 14px; color: var(--muted); }
+    @media (max-width: 720px) {
+      article { margin: 16px 12px 44px; padding: 26px 20px; }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./"><span class="mark">IQ</span> FeedbackIQ</a>
+      <div class="nav-links">
+        <a class="btn btn-outline" href="https://github.com/lavanyamahesh675-collab/FeedbackIQ" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="btn btn-primary" href="./">Open Live App →</a>
+      </div>
+    </div>
+  </header>
+
+  <article>
+    <span class="eyebrow">Hackathon Prototype Article</span>
+    <h1>Building FeedbackIQ: Closing the Loop Between Customer Feedback, Product Decisions, and Persistent AI Memory</h1>
+    <p class="subtitle">Transform scattered customer opinions into intelligent product decisions—not just analyzing what customers say today, but remembering yesterday and verifying whether fixes actually worked.</p>
+
+    <div class="meta-strip">
+      <span><strong>Author:</strong> Lavanya Mahesh</span>
+      <span><strong>Stack:</strong> Flask · Groq AI · Hindsight Cloud · SQLite · Chart.js</span>
+      <span><strong>Tests:</strong> 6/6 pytest passing</span>
+    </div>
+
+    <p>Most sentiment analysis dashboards treat every incoming batch of customer feedback as a <strong>cold start</strong>. They summarize today's tickets, draw a pie chart, and stop. Weeks later, the same checkout bugs or login failures reappear—and teams struggle to recall what fix was shipped, why it was chosen, or whether customer satisfaction genuinely improved.</p>
+
+    <p><strong>FeedbackIQ</strong> was built to close that loop. It combines structured sentiment and theme analysis (<strong>Groq API</strong>) with persistent AI memory (<strong>Hindsight Cloud: Retain · Recall · Reflect</strong>) inside a clean, light-theme SaaS dashboard.</p>
+
+    <h2>Seven Dedicated Sections in One Workspace</h2>
+    <ul>
+      <li><strong>Overview Dashboard</strong> — 8 KPI cards and 7 interactive Chart.js charts (sentiment share, volume over time, category breakdown, severity distribution, top recurring complaints, positive vs. negative trends, and baseline vs. post-fix improvement progress).</li>
+      <li><strong>Feedback Inbox</strong> — Add feedback manually, upload CSV batches tagged by phase (<code>baseline</code>, <code>post_fix</code>, <code>general</code>), search, filter by sentiment/category/severity/date, sort, inspect explainable AI detail modals, and delete with confirmation.</li>
+      <li><strong>AI Insights</strong> — Executive summary, sentiment breakdown, explainable key themes with supporting feedback IDs, emerging risks, and prioritized recommendations.</li>
+      <li><strong>Trend Analysis</strong> — Daily, weekly, and monthly aggregations, customer satisfaction %, category-wise trend lines, <strong>Recurring Issue Detection</strong>, and before-and-after improvement comparisons.</li>
+      <li><strong>AI Assistant</strong> — Data-grounded Q&amp;A citing verified feedback IDs (<code>FB-001</code>) and product decisions (<code>DEC-001</code>) rather than inventing statistics.</li>
+      <li><strong>Product Decisions</strong> — Full decision register (<code>Proposed</code> → <code>In progress</code> → <code>Implemented</code> → <code>Evaluated</code>) with one-click <strong>Evaluate Impact</strong>.</li>
+      <li><strong>Memory &amp; Intelligence</strong> — Live status, Retain/Recall/Reflect counters, interactive test console, 3-step demo workflow, before-and-after chart, and full memory audit log.</li>
+    </ul>
+
+    <h2>Walkthrough: The Payment Failures Memory Scenario</h2>
+    <div class="grid-3">
+      <div class="step-card">
+        <span>Step 1 · Retain</span>
+        <h3>Batch 1 Baseline</h3>
+        <p>Imports 16 sample records including <strong>5 negative Payments &amp; Checkout complaints</strong> (Visa declines, UPI pending, HTTP 504 timeouts, duplicate charge) and retains the pattern.</p>
+      </div>
+      <div class="step-card">
+        <span>Step 2 · Decision</span>
+        <h3>DEC-001 Recorded</h3>
+        <p>Logs the engineering fix for <em>Checkout Payment Failures</em> (idempotency keys, gateway failover retries, clearer checkout errors) and stores it as persistent context.</p>
+      </div>
+      <div class="step-card">
+        <span>Step 3 · Recall &amp; Reflect</span>
+        <h3>Batch 2 Evaluation</h3>
+        <p>Imports 12 follow-up records, recalls the earlier issue &amp; decision, and measures the shift: negative payment reports fell <strong>5 → 2</strong> <span class="result-pill">Improved</span>.</p>
+      </div>
+    </div>
+
+    <h2>Architecture &amp; Stack</h2>
+    <div class="arch-box">Product Manager
+   │
+   ▼
+Light-Theme SaaS UI (HTML5 · CSS3 · Vanilla JS · Chart.js 4)
+   │
+   ▼
+Python Flask REST API (app.py · Gunicorn)
+   ├── SQLite Database (Products, Batches, Feedback, Decisions, Evaluations, MemoryEvents)
+   ├── Groq API (groq SDK — llama-3.3-70b-versatile)
+   └── Hindsight Cloud (hindsight-client 1.3.3 — retain · recall · reflect)</div>
+
+    <div class="callout">
+      <strong>Honest Architecture &amp; Zero-Key Live Demo:</strong> The 24/7 GitHub Pages app runs directly in your browser using <code>localStorage</code> and transparent rule-based heuristics so anyone can explore all 7 sections instantly without API keys. The full Flask backend in the repository connects directly to live <strong>Groq AI</strong> and <strong>Hindsight Cloud</strong> when <code>GROQ_API_KEY</code> and <code>HINDSIGHT_API_KEY</code> are set—and explicitly labels fallback operations rather than fabricating live cloud responses.
+    </div>
+
+    <h2>Quality &amp; Deployment Readiness</h2>
+    <ul>
+      <li><strong>Automated backend tests:</strong> <code>pytest</code> suite (6/6 passing) covering health/status, feedback CRUD, CSV validation, analytics, recurring issues, AI insights, AI Assistant, decision evaluation, and the full 3-step demo workflow.</li>
+      <li><strong>Security:</strong> Zero hardcoded API keys, <code>.env</code> ignored via <code>.gitignore</code>, placeholder-only <code>.env.example</code>, safe HTML escaping, and HTTP security headers.</li>
+      <li><strong>Hosting configs included:</strong> <code>render.yaml</code>, <code>Procfile</code>, <code>vercel.json</code>, and the live zero-key GitHub Pages edition in <code>docs/</code>.</li>
+    </ul>
+
+    <div class="cta-box">
+      <div>
+        <h3>Explore FeedbackIQ Live</h3>
+        <p>Interact with all 7 sections, charts, CSV upload, and the 3-step memory workflow right now.</p>
+      </div>
+      <div class="nav-links">
+        <a class="btn btn-outline" href="https://github.com/lavanyamahesh675-collab/FeedbackIQ" target="_blank" rel="noopener">Source on GitHub</a>
+        <a class="btn btn-primary" href="./">Launch Prototype →</a>
+      </div>
+    </div>
+  </article>
+</body>
+</html>
