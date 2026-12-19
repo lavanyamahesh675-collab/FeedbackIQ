@@ -1,0 +1,11 @@
+date,customer_name,channel,feedback
+2026-12-15,Karan S. (Sample),Web Checkout,"Checkout payment succeeded on the very first try and felt much faster and smoother than last week!"
+2026-12-15,Maya P. (Sample),Mobile App,"Happy to see UPI payments working reliably now without getting stuck in pending status."
+2026-12-16,Noah R. (Sample),Web Checkout,"Card checkout is much better now — instant confirmation receipt and zero timeout errors."
+2026-12-16,Ishita K. (Sample),Web Checkout,"One minor payment failure happened on an international Amex card during retry, had to switch cards."
+2026-12-17,Omar F. (Sample),Web App,"The dashboard is still slow on mobile data when loading historical charts for the full month."
+2026-12-17,Siddharth L. (Sample),Mobile App,"Delivery arrived right on time today and tracking notifications were super helpful."
+2026-12-18,Elena G. (Sample),Support Chat,"Support resolved my billing question in 15 minutes today — really friendly and helpful team!"
+2026-12-18,Rahul D. (Sample),Mobile App,"Login failed twice on Android after the latest update and OTP verification kept timing out."
+2026-12-19,Chloe B. (Sample),Feature Portal,"Would love an automated weekly digest email summarizing top negative trends and product decisions."
+2026-12-19,Harsh A. (Sample),Web Checkout,"Seamless payment and instant invoice download. Great improvement since last week."

@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FeedbackIQ — Customer Feedback Intelligence & Persistent Memory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.3 5.9L15 19H9l-.7-4.1A7 7 0 0 1 12 2z"/>
+            <path d="M9.5 22h5"/>
+            <path d="M12 6v4l2.5 1.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">FeedbackIQ</span>
+          <span class="brand-sub">AI Memory Intelligence</span>
+        </div>
+        <button class="sidebar-close" onclick="toggleSidebar(false)" aria-label="Close navigation">&times;</button>
+      </div>
+
+      <div class="sidebar-section-label">Workspace</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-section="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-section="inbox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+          <span>Feedback Inbox</span>
+          <span class="nav-badge" id="navFeedbackCount">0</span>
+        </button>
+        <button class="nav-item" data-section="insights">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
+          <span>AI Insights</span>
+        </button>
+        <button class="nav-item" data-section="trends">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          <span>Trend Analysis</span>
+        </button>
+        <button class="nav-item" data-section="assistant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>
+          <span>AI Assistant</span>
+        </button>
+        <button class="nav-item" data-section="decisions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Product Decisions</span>
+          <span class="nav-badge" id="navDecisionCount">0</span>
+        </button>
+        <button class="nav-item" data-section="memory">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          <span>Memory &amp; Intelligence</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-card">
+          <div class="status-card-title">Live Service Status</div>
+          <div class="status-row">
+            <span class="status-dot" id="groqDot"></span>
+            <span class="status-label">Groq AI</span>
+            <span class="status-value" id="groqStatusShort">Checking</span>
+          </div>
+          <div class="status-row">
+            <span class="status-dot" id="hindsightDot"></span>
+            <span class="status-label">Hindsight Cloud</span>
+            <span class="status-value" id="hindsightStatusShort">Checking</span>
+          </div>
+          <div class="status-row">
+            <span class="status-dot dot-ok"></span>
+            <span class="status-label">SQLite DB</span>
+            <span class="status-value">Ready</span>
+          </div>
+        </div>
+        <button class="btn btn-soft btn-full" onclick="loadFullDemoWorkspace()" id="sidebarDemoBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Load Demo Workspace
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" onclick="toggleSidebar(true)" aria-label="Open navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Overview Dashboard</h1>
+            <p id="pageSubtitle" class="page-subtitle">Transform scattered customer opinions into intelligent product decisions.</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="demoWorkspacePill" class="pill pill-demo hidden">Demo Data Present</span>
+          <button class="btn btn-ghost btn-sm" onclick="refreshCurrentSection()" title="Refresh data">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span class="hide-xs">Refresh</span>
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="openAddFeedbackModal()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Feedback
+          </button>
+        </div>
+      </header>
+
+      <!-- Honest API banner -->
+      <div id="serviceBanner" class="service-banner hidden"></div>
+
+      <main class="content">
+        <!-- ===================== SECTION 1: OVERVIEW ===================== -->
+        <section id="section-overview" class="page-section active">
+          <!-- Empty state / Guided demo card when DB has no feedback -->
+          <div id="overviewEmptyBanner" class="hero-card hidden">
+            <div class="hero-content">
+              <span class="pill pill-indigo">Hackathon Demo Ready</span>
+              <h2>Your FeedbackIQ workspace is ready</h2>
+              <p>Add customer feedback, upload a CSV file, or load our clearly-labeled demo workspace to explore recurring payment complaints, product decisions, and before-and-after Hindsight memory comparisons.</p>
+              <div class="btn-group">
+                <button class="btn btn-primary" onclick="loadFullDemoWorkspace()">Load Full Demo Workspace</button>
+                <button class="btn btn-outline" onclick="navigateTo('inbox')">Upload CSV / Add Feedback</button>
+                <button class="btn btn-ghost" onclick="navigateTo('memory')">Explore Memory Workflow</button>
+              </div>
+            </div>
+            <div class="hero-steps">
+              <div class="mini-step"><span>1</span> Batch 1 complaints &amp; Retain</div>
+              <div class="mini-step"><span>2</span> Record payment decision</div>
+              <div class="mini-step"><span>3</span> Batch 2 Recall &amp; Reflect</div>
+            </div>
+          </div>
+
+          <!-- 8 KPI Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-head"><span>Total Feedback</span><span class="kpi-icon bg-indigo">∑</span></div>
+              <div class="kpi-value" id="kpiTotal">0</div>
+              <div class="kpi-foot" id="kpiTotalFoot">0 demo · 0 live</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-head"><span>Positive Feedback</span><span class="kpi-icon bg-green">↗</span></div>
+              <div class="kpi-value text-green" id="kpiPos">0%</div>
+              <div class="kpi-foot" id="kpiPosCount">0 responses</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-head"><span>Negative Feedback</span><span class="kpi-icon bg-red">↘</span></div>
+              <div class="kpi-value text-red" id="kpiNeg">0%</div>
+              <div class="kpi-foot" id="kpiNegCount">0 responses</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-head"><span>Neutral Feedback</span><span class="kpi-icon bg-slate">→</span></div>
+              <div class="kpi-value text-slate" id="kpiNeu">0%</div>
+              <div class="kpi-foot" id="kpiNeuCount">0 responses</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-head"><span>Critical Issues</span><span class="kpi-icon bg-rose">!</span></div>
+              <div class="kpi-value text-rose" id="kpiCritical">0</div>
+              <div class="kpi-foot">High-urgency alerts</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-head"><span>Recurring Complaints</span><span class="kpi-icon bg-amber">↻</span></div>
+              <div class="kpi-value text-amber" id="kpiRecurring">0</div>
+              <div class="kpi-foot">Themes reported 2+ times</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-head"><span>Emerging Issues</span><span class="kpi-icon bg-purple">✦</span></div>
+              <div class="kpi-value text-purple" id="kpiEmerging">0</div>
+              <div class="kpi-foot">Recent 7-day spikes</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-head"><span>Product Decisions</span><span class="kpi-icon bg-violet">✓</span></div>
+              <div class="kpi-value text-violet" id="kpiDecisions">0</div>
+              <div class="kpi-foot">Linked to memory</div>
+            </div>
+          </div>
+
+          <!-- Charts Row 1 -->
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-header"><h3>Sentiment Distribution</h3><span class="card-tag">Share</span></div>
+              <div class="chart-box chart-sm"><canvas id="chartSentiment"></canvas></div>
+            </div>
+            <div class="card span-2">
+              <div class="card-header"><h3>Feedback Volume Over Time</h3><span class="card-tag">Daily</span></div>
+              <div class="chart-box chart-sm"><canvas id="chartVolume"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Charts Row 2 -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>Feedback by Category</h3><span class="card-tag">Count</span></div>
+              <div class="chart-box"><canvas id="chartCategory"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Issue Severity Distribution</h3><span class="card-tag">Priority</span></div>
+              <div class="chart-box"><canvas id="chartSeverity"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Charts Row 3 -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>Top Recurring Complaints</h3><span class="card-tag">Reports</span></div>
+              <div class="chart-box"><canvas id="chartRecurring"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Positive vs Negative Trends</h3><span class="card-tag">Comparison</span></div>
+              <div class="chart-box"><canvas id="chartPosNeg"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Chart 7 + Recommended Actions -->
+          <div class="grid-3">
+            <div class="card span-2">
+              <div class="card-header">
+                <h3>Product Improvement Progress (Baseline vs Post-Fix Negative %)</h3>
+                <span class="card-tag">Memory Impact</span>
+              </div>
+              <div class="chart-box"><canvas id="chartProgress"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Recommended Actions</h3>
+                <button class="link-btn" onclick="navigateTo('insights')">View Insights →</button>
+              </div>
+              <div id="overviewRecommendations" class="stack-list"></div>
+            </div>
+          </div>
+
+          <!-- Tables & Intelligence Panels -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Recent Feedback</h3>
+                <button class="link-btn" onclick="navigateTo('inbox')">Open Inbox →</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>ID</th><th>Feedback</th><th>Sentiment</th><th>Category</th><th>Severity</th></tr>
+                  </thead>
+                  <tbody id="overviewRecentFeedback"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Most Frequently Reported Issues</h3>
+                <button class="link-btn" onclick="navigateTo('trends')">Trend Analysis →</button>
+              </div>
+              <div id="overviewTopIssues" class="stack-list"></div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-header"><h3>Emerging Trends</h3><span class="card-tag">Last 7d</span></div>
+              <div id="overviewEmerging" class="stack-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Recent Product Decisions</h3>
+                <button class="link-btn" onclick="navigateTo('decisions')">Manage →</button>
+              </div>
+              <div id="overviewDecisions" class="stack-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Historical Memory Activity</h3>
+                <button class="link-btn" onclick="navigateTo('memory')">Memory →</button>
+              </div>
+              <div id="overviewMemory" class="stack-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Latest AI-Generated Insights</h3>
+              <button class="btn btn-outline btn-sm" onclick="generateInsights(true)">Generate Insights</button>
+            </div>
+            <div id="overviewLatestInsight" class="insight-preview"></div>
+          </div>
+        </section>
+
+        <!-- ===================== SECTION 2: FEEDBACK INBOX ===================== -->
+        <section id="section-inbox" class="page-section">
+          <div class="grid-2">
+            <!-- Manual entry -->
+            <div class="card">
+              <div class="card-header"><h3>Add Customer Feedback</h3><span class="card-tag">AI Analyzed</span></div>
+              <form id="addFeedbackForm" class="form-grid" onsubmit="submitFeedbackForm(event)">
+                <div class="form-row-2">
+                  <label>Customer Name
+                    <input type="text" id="fbCustomer" placeholder="e.g. Ananya R." />
+                  </label>
+                  <label>Channel
+                    <select id="fbChannel">
+                      <option>Web App</option>
+                      <option>Web Checkout</option>
+                      <option>Mobile App</option>
+                      <option>Support Chat</option>
+                      <option>Email</option>
+                      <option>Feature Portal</option>
+                    </select>
+                  </label>
+                </div>
+                <label>Feedback Date
+                  <input type="date" id="fbDate" />
+                </label>
+                <label>Customer Feedback *
+                  <textarea id="fbText" rows="3" required placeholder="Describe the customer's opinion, complaint, bug report, or praise..."></textarea>
+                </label>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" id="fbSubmitBtn">Analyze &amp; Save Feedback</button>
+                  <button type="button" class="btn btn-ghost" onclick="fillExampleFeedback()">Insert Example</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- CSV Upload -->
+            <div class="card">
+              <div class="card-header"><h3>Upload CSV Feedback Batch</h3><span class="card-tag">Bulk Import</span></div>
+              <form id="csvUploadForm" class="form-grid" onsubmit="uploadCsvForm(event)">
+                <div class="form-row-2">
+                  <label>Batch Name
+                    <input type="text" id="csvBatchName" placeholder="e.g. Week 4 Checkout Feedback" />
+                  </label>
+                  <label>Batch Phase
+                    <select id="csvPhase">
+                      <option value="general">General</option>
+                      <option value="baseline">Baseline (Before Fix)</option>
+                      <option value="post_fix">Post-Fix (After Improvement)</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="file-drop" for="csvFileInput">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span id="csvFileName">Choose a .csv file (required column: feedback / text / comment)</span>
+                  <input type="file" id="csvFileInput" accept=".csv" required onchange="updateCsvLabel()" />
+                </label>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" id="csvSubmitBtn">Upload &amp; Analyze Batch</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="downloadSampleCsv()">Download Template CSV</button>
+                </div>
+              </form>
+              <p class="helper-text">Optional columns: <code>date</code>, <code>customer_name</code>, <code>channel</code>. Stored in SQLite and analyzed with Groq AI (or transparent local fallback when no key is set).</p>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="card">
+            <div class="filter-bar">
+              <input type="search" id="inboxSearch" placeholder="Search ID, text, theme, customer..." oninput="debouncedLoadInbox()" />
+              <select id="filterSentiment" onchange="loadInbox()">
+                <option value="All">All Sentiments</option>
+                <option value="Positive">Positive</option>
+                <option value="Negative">Negative</option>
+                <option value="Neutral">Neutral</option>
+              </select>
+              <select id="filterCategory" onchange="loadInbox()">
+                <option value="All">All Categories</option>
+              </select>
+              <select id="filterSeverity" onchange="loadInbox()">
+                <option value="All">All Severities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <input type="date" id="filterDateFrom" onchange="loadInbox()" title="From date" />
+              <input type="date" id="filterDateTo" onchange="loadInbox()" title="To date" />
+              <select id="sortBy" onchange="loadInbox()">
+                <option value="date">Sort: Date</option>
+                <option value="score">Sort: Sentiment Score</option>
+                <option value="severity">Sort: Severity</option>
+                <option value="category">Sort: Category</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" onclick="clearInboxFilters()">Clear</button>
+            </div>
+
+            <div class="table-meta">
+              <span id="inboxResultCount">0 items</span>
+              <div class="btn-group">
+                <button class="btn btn-ghost btn-sm" onclick="resetDemoData()">Clear Demo Data</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Customer Feedback</th>
+                    <th>Sentiment</th>
+                    <th>Score</th>
+                    <th>Category</th>
+                    <th>Severity</th>
+                    <th>Emotion</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="inboxTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== SECTION 3: AI INSIGHTS ===================== -->
+        <section id="section-insights" class="page-section">
+          <div class="card hero-inline">
+            <div>
+              <h2>AI-Powered Feedback Synthesis</h2>
+              <p id="insightsEngineInfo">Analyzes SQLite feedback records using the Groq API to uncover themes, emotions, root concerns, and prioritized recommendations.</p>
+            </div>
+            <button class="btn btn-primary" id="generateInsightsBtn" onclick="generateInsights(false)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+              Generate Fresh AI Insights
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Executive Summary</h3>
+              <span id="insightsEngineBadge" class="pill pill-slate">Not Generated</span>
+            </div>
+            <p id="insightsSummary" class="lead-text">Click "Generate Fresh AI Insights" to synthesize customer sentiment, recurring themes, and actionable product recommendations from your feedback database.</p>
+            <div id="insightsRisks" class="risk-list"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>Sentiment Breakdown</h3><span class="card-tag">SQLite Verified</span></div>
+              <div id="insightsSentimentBars" class="bars-stack"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Top Recurring Complaints</h3><span class="card-tag">Evidence</span></div>
+              <div id="insightsTopComplaints" class="stack-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Key Themes &amp; Why Identified</h3><span class="card-tag">Explainable AI</span></div>
+            <div id="insightsThemesGrid" class="themes-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Actionable Product Recommendations</h3><span class="card-tag">Prioritized</span></div>
+            <div id="insightsRecommendations" class="recs-grid"></div>
+          </div>
+        </section>
+
+        <!-- ===================== SECTION 4: TREND ANALYSIS ===================== -->
+        <section id="section-trends" class="page-section">
+          <div class="card">
+            <div class="filter-bar">
+              <div class="segmented" role="group" aria-label="Granularity">
+                <button class="seg-btn active" data-gran="daily" onclick="setTrendGranularity('daily')">Daily</button>
+                <button class="seg-btn" data-gran="weekly" onclick="setTrendGranularity('weekly')">Weekly</button>
+                <button class="seg-btn" data-gran="monthly" onclick="setTrendGranularity('monthly')">Monthly</button>
+              </div>
+              <select id="trendCategory" onchange="loadTrends()">
+                <option value="All">All Categories</option>
+              </select>
+              <input type="date" id="trendFrom" onchange="loadTrends()" />
+              <input type="date" id="trendTo" onchange="loadTrends()" />
+              <button class="btn btn-outline btn-sm" onclick="loadTrends()">Apply Filters</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>Sentiment Shift Over Time</h3><span class="card-tag" id="trendGranLabel">Daily</span></div>
+              <div class="chart-box"><canvas id="chartTrendSentiment"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Customer Satisfaction % Trend</h3><span class="card-tag">Positive Share</span></div>
+              <div class="chart-box"><canvas id="chartTrendSatisfaction"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>Category-Wise Volume Trends</h3><span class="card-tag">Top Categories</span></div>
+              <div class="chart-box"><canvas id="chartTrendCategories"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Before &amp; After Improvement Comparison</h3><span class="card-tag" id="trendCompBadge">Batch Delta</span></div>
+              <div class="chart-box"><canvas id="chartTrendComparison"></canvas></div>
+              <div id="trendComparisonSummary" class="callout callout-soft"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Recurring Issue Detection</h3><span class="card-tag">Cross-Batch Tracking</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Issue Theme</th><th>Category</th><th>Reports</th><th>Critical</th><th>Batches</th><th>Avg Sentiment</th><th>Status</th><th>Recommendation</th></tr>
+                </thead>
+                <tbody id="recurringTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Newly Emerging Issues</h3><span class="card-tag">Recent Spike</span></div>
+            <div id="trendEmergingGrid" class="themes-grid"></div>
+          </div>
+        </section>
+
+        <!-- ===================== SECTION 5: AI ASSISTANT ===================== -->
+        <section id="section-assistant" class="page-section">
+          <div class="assistant-layout">
+            <div class="card chat-card">
+              <div class="card-header">
+                <div>
+                  <h3>FeedbackIQ AI Assistant</h3>
+                  <p class="helper-text">Answers grounded strictly in your SQLite feedback data, product decisions, and Hindsight memory.</p>
+                </div>
+                <span id="assistantEngineBadge" class="pill pill-indigo">Data-Grounded</span>
+              </div>
+              <div id="chatMessages" class="chat-messages">
+                <div class="chat-msg msg-assistant">
+                  <div class="msg-avatar">IQ</div>
+                  <div class="msg-body">
+                    <p>Hello! I can answer questions using your actual customer feedback, recorded product decisions, and recalled Hindsight memories. Try asking one of the suggested questions on the right.</p>
+                  </div>
+                </div>
+              </div>
+              <form class="chat-input-bar" onsubmit="sendAssistantMessage(event)">
+                <input type="text" id="assistantInput" placeholder="Ask about customer complaints, payment trends, or whether a fix worked..." required />
+                <button type="submit" class="btn btn-primary" id="assistantSendBtn">Ask AI</button>
+              </form>
+            </div>
+
+            <div class="card prompts-card">
+              <div class="card-header"><h3>Suggested Questions</h3></div>
+              <div class="prompt-pills">
+                <button class="prompt-pill" onclick="askPreset(this.textContent)">What are customers complaining about most?</button>
+                <button class="prompt-pill" onclick="askPreset(this.textContent)">Why are customers unhappy?</button>
+                <button class="prompt-pill" onclick="askPreset(this.textContent)">What are the top three recurring issues?</button>
+                <button class="prompt-pill" onclick="askPreset(this.textContent)">Are payment complaints increasing?</button>
+                <button class="prompt-pill" onclick="askPreset(this.textContent)">Which product improvement should we prioritise?</button>
+                <button class="prompt-pill" onclick="askPreset(this.textContent)">Did the previous payment improvement work?</button>
+                <button class="prompt-pill" onclick="askPreset(this.textContent)">What problems have appeared recently?</button>
+                <button class="prompt-pill" onclick="askPreset(this.textContent)">Compare this week's feedback with last week's feedback.</button>
+                <button class="prompt-pill" onclick="askPreset(this.textContent)">What should the product manager do next?</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== SECTION 6: PRODUCT DECISIONS ===================== -->
+        <section id="section-decisions" class="page-section">
+          <div class="card">
+            <div class="card-header"><h3>Record Product Decision</h3><span class="card-tag">Syncs to Hindsight Memory</span></div>
+            <form id="decisionForm" class="form-grid" onsubmit="submitDecisionForm(event)">
+              <div class="form-row-3">
+                <label>Related Issue *
+                  <input type="text" id="decIssue" required placeholder="e.g. Checkout Payment Failures" />
+                </label>
+                <label>Category
+                  <select id="decCategory"></select>
+                </label>
+                <label>Priority
+                  <select id="decPriority">
+                    <option value="Critical">Critical</option>
+                    <option value="High" selected>High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-row-2">
+                <label>Problem Description *
+                  <textarea id="decProblem" rows="2" required placeholder="Summarize the customer pain point and supporting evidence..."></textarea>
+                </label>
+                <label>Chosen Solution *
+                  <textarea id="decSolution" rows="2" required placeholder="Describe the engineering/product improvement implemented..."></textarea>
+                </label>
+              </div>
+              <div class="form-row-3">
+                <label>Status
+                  <select id="decStatus">
+                    <option>Proposed</option>
+                    <option>In progress</option>
+                    <option>Implemented</option>
+                    <option>Evaluated</option>
+                  </select>
+                </label>
+                <label>Decision Date
+                  <input type="date" id="decDate" />
+                </label>
+                <label>Notes
+                  <input type="text" id="decNotes" placeholder="Optional owner or release note" />
+                </label>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="decSubmitBtn">Record Decision &amp; Retain Memory</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Product Decisions Register</h3><span class="card-tag" id="decisionCountTag">0 Decisions</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Related Issue</th>
+                    <th>Solution Summary</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Evaluation</th>
+                    <th>Memory</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="decisionsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== SECTION 7: MEMORY & INTELLIGENCE ===================== -->
+        <section id="section-memory" class="page-section">
+          <div class="memory-hero card">
+            <div>
+              <div class="pill pill-indigo">Hindsight Cloud Architecture</div>
+              <h2>Persistent AI Memory: Retain · Recall · Reflect</h2>
+              <p id="memoryBannerText">Checking Hindsight Cloud connection status...</p>
+            </div>
+            <div class="memory-kpis">
+              <div class="mem-stat"><strong id="memRetainCount">0</strong><span>Retain</span></div>
+              <div class="mem-stat"><strong id="memRecallCount">0</strong><span>Recall</span></div>
+              <div class="mem-stat"><strong id="memReflectCount">0</strong><span>Reflect</span></div>
+              <div class="mem-stat"><strong id="memLiveCount">0</strong><span>Cloud Live</span></div>
+            </div>
+          </div>
+
+          <!-- Mandatory Demo Scenario Stepper -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>End-to-End Hackathon Memory Scenario</h3>
+                <p class="helper-text">Run all 3 steps to demonstrate Retain → Product Decision → Recall → Before/After Reflect on clearly-labeled demo data.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="resetDemoData()">Reset Demo</button>
+            </div>
+            <div class="workflow-grid">
+              <div class="workflow-step">
+                <span class="step-num">Step 1</span>
+                <h4>Import Batch 1 &amp; Retain</h4>
+                <p>Loads 16 demo items with recurring payment failures, detects frequency, and sends a Retain event to Hindsight.</p>
+                <button class="btn btn-outline btn-sm" onclick="runDemoStep1()">Run Step 1</button>
+              </div>
+              <div class="workflow-step">
+                <span class="step-num">Step 2</span>
+                <h4>Record Payment Decision</h4>
+                <p>Records the decision to add idempotency keys &amp; gateway failover retries, retaining it in persistent memory.</p>
+                <button class="btn btn-outline btn-sm" onclick="runDemoStep2()">Run Step 2</button>
+              </div>
+              <div class="workflow-step">
+                <span class="step-num">Step 3</span>
+                <h4>Import Batch 2, Recall &amp; Reflect</h4>
+                <p>Loads 12 post-fix demo items, recalls prior payment issues &amp; decision, compares results, and reflects on impact.</p>
+                <button class="btn btn-primary btn-sm" onclick="runDemoStep3()">Run Step 3</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Before vs After Payment Comparison -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>Before vs After Comparison (Payments &amp; Checkout)</h3><span id="memCompOutcome" class="pill pill-slate">Waiting</span></div>
+              <div class="chart-box chart-sm"><canvas id="chartMemoryComparison"></canvas></div>
+              <div id="memCompDetails" class="callout callout-soft"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Interactive Hindsight Console</h3><span class="card-tag">Direct Test</span></div>
+              <div class="console-tabs">
+                <button class="seg-btn active" data-op="retain" onclick="setMemoryOp('retain')">Retain</button>
+                <button class="seg-btn" data-op="recall" onclick="setMemoryOp('recall')">Recall</button>
+                <button class="seg-btn" data-op="reflect" onclick="setMemoryOp('reflect')">Reflect</button>
+              </div>
+              <form class="form-grid" onsubmit="runMemoryOperation(event)">
+                <input type="text" id="memOpTitle" placeholder="Title (used for Retain)" />
+                <textarea id="memOpText" rows="3" required placeholder="Enter memory text to retain, or a query to recall/reflect..."></textarea>
+                <button type="submit" class="btn btn-primary" id="memOpBtn">Execute Retain</button>
+              </form>
+              <pre id="memOpOutput" class="console-output">Results from Hindsight Cloud (or honest local status) will appear here.</pre>
+            </div>
+          </div>
+
+          <!-- Memory Activity Table -->
+          <div class="card">
+            <div class="card-header"><h3>Memory Activity Audit Log</h3><span class="card-tag" id="memLogCount">0 Events</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Operation</th><th>Title</th><th>Content / Query</th><th>Response</th><th>Status</th><th>Bank</th><th>Time</th></tr>
+                </thead>
+                <tbody id="memoryLogTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Feedback Quick Modal -->
+  <div id="addFeedbackModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('addFeedbackModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Quick Add Feedback</h3>
+        <button class="modal-close" onclick="closeModal('addFeedbackModal')">&times;</button>
+      </div>
+      <form class="form-grid" onsubmit="submitQuickFeedback(event)">
+        <div class="form-row-2">
+          <label>Customer Name
+            <input type="text" id="modalFbCustomer" placeholder="e.g. Rohan K." />
+          </label>
+          <label>Channel
+            <select id="modalFbChannel">
+              <option>Web App</option>
+              <option>Web Checkout</option>
+              <option>Mobile App</option>
+              <option>Support Chat</option>
+              <option>Email</option>
+            </select>
+          </label>
+        </div>
+        <label>Customer Feedback *
+          <textarea id="modalFbText" rows="4" required placeholder="Paste customer feedback here..."></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="modalFbSubmitBtn">Analyze &amp; Save</button>
+          <button type="button" class="btn btn-ghost" onclick="closeModal('addFeedbackModal')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Feedback Detail Modal -->
+  <div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('detailModal')">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="detailTitle">Feedback Details</h3>
+        <button class="modal-close" onclick="closeModal('detailModal')">&times;</button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+date,customer_name,channel,feedback
+2026-12-05,Aarav S. (Sample),Web Checkout,"My payment failed three times at checkout using my Visa card and I kept getting a timeout error."
+2026-12-06,Priya M. (Sample),Mobile App,"Payment failed again on UPI checkout. Money was deducted temporarily and the order stayed stuck in pending."
+2026-12-07,Daniel K. (Sample),Web Checkout,"Checkout crashed right after submitting payment and I was charged twice! Worst billing experience ever."
+2026-12-07,Sneha R. (Sample),Email,"Payment gateway declined my valid debit card twice before working on the third attempt."
+2026-12-08,Meera N. (Sample),Web App,"The dashboard takes over 8 seconds to load and feels very slow whenever I switch analytics tabs."
+2026-12-08,Kabir V. (Sample),Mobile App,"OTP login codes take 4 minutes to arrive and by the time I enter them the session has expired."
+2026-12-09,Ananya D. (Sample),Support Chat,"Customer support took 26 hours to reply to my urgent ticket and gave an unhelpful copy-paste response."
+2026-12-09,Vikram B. (Sample),Email,"My order delivery was delayed by 3 days with no proactive tracking update from the courier."
+2026-12-10,Sarah L. (Sample),Web App,"Subscription renewal billed me before sending any reminder email and finding the invoice was confusing."
+2026-12-10,Lucas W. (Sample),Feature Portal,"Would love a scheduled weekly CSV export and Slack integration so our product team stays updated."
+2026-12-11,Neha C. (Sample),Web App,"Love the new onboarding checklist! Setup was smooth, intuitive, and took less than five minutes."
+2026-12-11,Ethan J. (Sample),Mobile App,"The mobile layout looks clean and easy to navigate, great job by the design team."

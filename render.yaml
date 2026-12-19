@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: feedbackiq
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 "app:app"
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SQLITE_PATH
+        value: feedbackiq.db
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: HINDSIGHT_API_KEY
+        sync: false
+      - key: HINDSIGHT_BASE_URL
+        value: https://api.hindsight.vectorize.io
+      - key: HINDSIGHT_BANK_ID
+        value: feedbackiq-product-memory
+    # Note: Render Free tier does not support persistent disks.
+    # For durable SQLite persistence across restarts/deploys, upgrade to Starter plan,
+    # uncomment the disk section below, and set SQLITE_PATH=/var/data/feedbackiq.db
+    # disk:
+    #   name: feedbackiq-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
