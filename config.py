@@ -19,7 +19,12 @@ def _resolve_sqlite_uri() -> str:
             return database_url.replace("postgres://", "postgresql://", 1)
         return database_url
 
-    sqlite_path = os.getenv("SQLITE_PATH", "feedbackiq.db").strip() or "feedbackiq.db"
+    sqlite_path = os.getenv("SQLITE_PATH", "").strip()
+    if not sqlite_path:
+        if os.getenv("VERCEL"):
+            sqlite_path = "/tmp/feedbackiq.db"
+        else:
+            sqlite_path = "feedbackiq.db"
     path_obj = Path(sqlite_path)
     if not path_obj.is_absolute():
         path_obj = BASE_DIR / path_obj
