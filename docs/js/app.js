@@ -70,7 +70,6 @@ async function loadStatus() {
     // Update sidebar counts
     document.getElementById("navFeedbackCount").textContent = data.counts.feedback;
     document.getElementById("navDecisionCount").textContent = data.counts.decisions;
-    document.getElementById("demoWorkspacePill").classList.toggle("hidden", data.counts.demo_feedback === 0);
 
     // Honest status dots
     const groqOk = data.groq.configured;
@@ -79,10 +78,6 @@ async function loadStatus() {
     document.getElementById("groqStatusShort").textContent = groqOk ? "Live" : "Fallback";
     document.getElementById("hindsightDot").className = `status-dot ${hsOk ? "dot-ok" : "dot-warn"}`;
     document.getElementById("hindsightStatusShort").textContent = hsOk ? "Live" : "Local Log";
-
-    const banner = document.getElementById("serviceBanner");
-    banner.innerHTML = "<strong>Free Zero-API-Key Live Edition:</strong> All 7 sections, Chart.js graphs, CSV upload, AI Assistant, decisions &amp; local memory run right in your browser (<code>localStorage</code>) — using transparent local heuristics (no Groq or Hindsight Cloud API keys required).";
-    banner.classList.remove("hidden");
 
     const assistantBadge = document.getElementById("assistantEngineBadge");
     if (assistantBadge) {
